@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
     BellRing,
+    Briefcase,
     Building2,
     CalendarRange,
     ClipboardCheck,
@@ -94,7 +95,7 @@ const tabItems = (primary) => primary.filter((item) => !["create", "role"].inclu
 // Everything else: role pages, settings and sign-out. A list on wide screens, a menu on phones.
 const useSecondaryNav = () => {
     const { isStudent, isFaculty, isAdmin } = useAuth();
-    const { officerClubs, eventClubs } = useWorkspace();
+    const { officerClubs, eventClubs, placement } = useWorkspace();
     const managesEvents = isFaculty || eventClubs.length > 0 || officerClubs.length > 0;
     // The campus-wide planner: mentors, the admin and officers who create or publish events.
     const plansEvents =
@@ -106,6 +107,7 @@ const useSecondaryNav = () => {
         managesEvents && { to: "/events/manage", icon: Wrench, label: "Manage events" },
         plansEvents && { to: "/events/planner", icon: CalendarRange, label: "Event planner" },
         isFaculty && { to: "/faculty/clubs", icon: GraduationCap, label: "Mentored clubs" },
+        (isStudent || isAdmin || placement?.isCoordinator) && { to: "/placements", icon: Briefcase, label: "Placements" },
         (isStudent || isFaculty) && { to: "/club-requests", icon: FileText, label: "Club requests" },
         ...(isAdmin
             ? [

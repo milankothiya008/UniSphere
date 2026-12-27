@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { CalendarDays, Heart, Megaphone, Users } from "lucide-react";
+import { Briefcase, CalendarDays, Heart, Megaphone, Users } from "lucide-react";
 import { useUnreadSummary } from "../../hooks/useUnreadCount";
 
 const SHOW_MS = 7000;
@@ -27,7 +27,8 @@ const saveSeen = (value) => {
 const KINDS = [
     ["events", CalendarDays, "event updates"],
     ["clubs", Users, "club updates"],
-    ["recruitment", Megaphone, "recruitment updates"]
+    ["recruitment", Megaphone, "recruitment updates"],
+    ["placement", Briefcase, "placement updates"]
 ];
 
 // The Activity link that's on screen: the side bar's on wide screens, the bottom tab's on phones.
@@ -38,7 +39,7 @@ const findAnchor = () => {
 
 /**
  * Instagram's activity bubble: when new notifications arrive, a red bubble pops out of the Activity
- * heart with how many are about events, clubs and recruitment, then tucks away after a few seconds
+ * heart with how many are about events, clubs, recruitment and placements, then tucks away after a few seconds
  * (the red dot stays until Activity is opened).
  */
 export const ActivityBubble = () => {

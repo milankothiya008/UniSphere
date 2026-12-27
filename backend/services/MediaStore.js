@@ -338,6 +338,17 @@ const createMediaStore = (config) => {
         return `https://api.cloudinary.com/v1_1/${env.cloudinary.cloudName}/raw/download?${query}`;
     };
 
+    /** A stored document's bytes, for bundling files into one download. */
+    const readDocument = async (media) => {
+        if (media.provider === "local") {
+            if (!media.key.startsWith(`${config.localDir}/`) || media.key.includes("..")) throw uploadError("Invalid file");
+            return fs.readFile(path.join(env.uploadDir, media.key));
+        }
+        const response = await fetch(documentUrl(media), { signal: AbortSignal.timeout(20000) });
+        if (!response.ok) throw new Error(`Cloudinary download failed (${response.status})`);
+        return Buffer.from(await response.arrayBuffer());
+    };
+
     const removeLocal = async (key) => {
         if (!key.startsWith(`${config.localDir}/`) || key.includes("..")) {
             return;
@@ -429,6 +440,7 @@ const createMediaStore = (config) => {
         verifyUpload,
         mediaUrls,
         transformUrl,
+        readDocument,
         deleteMedia,
         deleteMediaQuietly,
         // Exposed for tests.

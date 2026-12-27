@@ -123,7 +123,8 @@ const userSchema = new mongoose.Schema(
             clubUpdates: { type: Boolean, default: true },
             eventRecommendations: { type: Boolean, default: true },
             eventActivity: { type: Boolean, default: true },
-            recruitment: { type: Boolean, default: true }
+            recruitment: { type: Boolean, default: true },
+            placement: { type: Boolean, default: true }
         },
         // Chat: "Active now / Active 5m ago" (shown only to others when this is on, like Instagram),
         // and people this user has blocked from messaging them.

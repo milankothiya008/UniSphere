@@ -162,6 +162,45 @@ export const APPLICATION_STATUSES = {
     WITHDRAWN: ["Withdrawn", "neutral"]
 };
 
+// Placement and internship drives → [label, badge tone].
+export const PLACEMENT_DRIVE_STATUSES = {
+    DRAFT: ["Draft", "neutral"],
+    PUBLISHED: ["Applications open", "success"],
+    APPLICATIONS_CLOSED: ["Applications closed", "warning"],
+    IN_ROUNDS: ["In rounds", "violet"],
+    COMPLETED: ["Completed", "ink"]
+};
+
+export const PLACEMENT_APPLICATION_STATUSES = {
+    APPLIED: ["Applied", "info"],
+    SHORTLISTED: ["Shortlisted", "violet"],
+    NOT_SHORTLISTED: ["Not shortlisted", "neutral"],
+    OFFERED: ["Offer received", "success"],
+    ACCEPTED: ["Accepted", "success"],
+    DECLINED: ["Declined", "neutral"],
+    WITHDRAWN: ["Withdrawn", "neutral"]
+};
+
+export const ELIGIBILITY_STATUSES = {
+    ELIGIBLE: ["Eligible", "success"],
+    REFERRED: ["Eligible via referral", "success"],
+    NOT_ELIGIBLE: ["Not eligible", "danger"],
+    BLOCKED_BY_CTC: ["Blocked by CTC rule", "warning"]
+};
+
+export const REFERRAL_STATUSES = {
+    PENDING: ["Waiting", "warning"],
+    APPROVED: ["Approved", "success"],
+    DECLINED: ["Declined", "neutral"],
+    CLOSED: ["Closed", "neutral"]
+};
+
+export const ACADEMIC_PROFILE_STATUSES = {
+    PENDING: ["Waiting for verification", "warning"],
+    VERIFIED: ["Verified", "success"],
+    EXPIRED: ["Verification due", "warning"]
+};
+
 export const QUESTION_TYPES = [
     { value: "SHORT", label: "Short answer" },
     { value: "PARAGRAPH", label: "Paragraph" },

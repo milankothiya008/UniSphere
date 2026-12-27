@@ -71,6 +71,10 @@ const AdminVenuesPage = lazy(() => import("./pages/admin/AdminVenuesPage"));
 const AdminChatReportsPage = lazy(() => import("./pages/admin/AdminChatReportsPage"));
 const MessagesPage = lazy(() => import("./pages/messages/MessagesPage"));
 
+const PlacementsPage = lazy(() => import("./pages/placements/PlacementsPage"));
+const PlacementDrivePage = lazy(() => import("./pages/placements/PlacementDrivePage"));
+const PlacementDriveFormPage = lazy(() => import("./pages/placements/PlacementDriveFormPage"));
+
 const { STUDENT, FACULTY, ADMIN } = ROLES;
 
 const App = () => (
@@ -152,6 +156,11 @@ const App = () => (
                 <Route path="/recruitment/:id/apply" element={<ProtectedRoute roles={[STUDENT]}><ApplyPage /></ProtectedRoute>} />
                 <Route path="/recruitment/:id/apply/:positionId" element={<ProtectedRoute roles={[STUDENT]}><ApplyPage /></ProtectedRoute>} />
                 <Route path="/my-applications" element={<ProtectedRoute roles={[STUDENT]}><MyApplicationsPage /></ProtectedRoute>} />
+
+                <Route path="/placements" element={<PlacementsPage />} />
+                <Route path="/placements/drives/new" element={<ProtectedRoute roles={[FACULTY]}><PlacementDriveFormPage /></ProtectedRoute>} />
+                <Route path="/placements/drives/:id" element={<PlacementDrivePage />} />
+                <Route path="/placements/drives/:id/edit" element={<ProtectedRoute roles={[FACULTY]}><PlacementDriveFormPage /></ProtectedRoute>} />
 
                 <Route path="/club-requests" element={<ClubRequestsPage />} />
                 <Route path="/club-requests/new" element={<ProtectedRoute roles={[STUDENT]}><ClubRequestFormPage /></ProtectedRoute>} />

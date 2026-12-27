@@ -72,7 +72,7 @@ describe("profiles, the activity badge and following from the feed", () => {
             { user: member._id, type: "EVENT_UPDATED", title: "Seen", readAt: new Date() }
         ]);
         const res = await api(member).get("/api/notifications/unread-count");
-        expect(res.body.data).toEqual({ count: 4, kinds: { events: 2, clubs: 1, recruitment: 1 } });
+        expect(res.body.data).toEqual({ count: 4, kinds: { events: 2, clubs: 1, recruitment: 1, placement: 0 } });
 
         await api(member).post("/api/notifications/read-all");
         expect((await api(member).get("/api/notifications/unread-count")).body.data.count).toBe(0);

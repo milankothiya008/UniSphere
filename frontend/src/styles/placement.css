@@ -1,0 +1,967 @@
+/* ================================================================== Placements (drives, profiles, reports) */
+:root {
+    --pl-bar: #2c46b0;
+}
+
+:root[data-theme="dark"] {
+    --pl-bar: #6f87f0;
+}
+
+/* ---------------------------------------------------------------- Shared bits */
+.pl-block {
+    display: block;
+}
+
+.pl-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.pl-inline svg {
+    flex: none;
+}
+
+.pl-start {
+    align-self: flex-start;
+}
+
+.pl-top {
+    margin: 14px 0 0;
+}
+
+.pl-warn {
+    flex: none;
+    color: var(--warning-600);
+}
+
+.pl-tags {
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.pl-tick {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--surface-muted);
+    border: 1px solid var(--hairline);
+    color: var(--text-muted);
+}
+
+.pl-tick.is-done {
+    background: var(--success-100);
+    border-color: transparent;
+    color: var(--success-600);
+}
+
+.pl-form-actions {
+    justify-content: flex-end;
+}
+
+.pl-panel {
+    padding: 14px;
+    margin: 0;
+    background: var(--surface-muted);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+}
+
+.pl-note {
+    margin: 0;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.pl-pages:not(:empty) {
+    padding: 0 20px;
+}
+
+.pl-pages .pagination {
+    padding: 14px 0;
+}
+
+.pl-drop {
+    width: 100%;
+    font: inherit;
+    font-size: 0.9rem;
+    text-align: left;
+}
+
+.pl-drop:disabled {
+    cursor: progress;
+}
+
+ul.list-rows,
+ol.list-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+button.list-row {
+    width: 100%;
+    background: none;
+    border-width: 0 0 1px;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* A dl of facts laid out as a small grid. */
+.pl-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px 20px;
+    margin: 0;
+}
+
+.pl-facts.is-marks {
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+}
+
+.pl-facts dt,
+.pl-side dt {
+    font-size: 0.78rem;
+    color: var(--text-subtle);
+}
+
+.pl-facts dd,
+.pl-side dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.pl-side {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+}
+
+/* ---------------------------------------------------------------- Toolbar: search, filters, actions */
+.pl-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pl-toolbar .input-with-icon {
+    flex: 1 1 220px;
+    max-width: 340px;
+}
+
+.pl-toolbar .field {
+    flex: 0 1 auto;
+    width: auto;
+}
+
+.pl-toolbar .select {
+    width: auto;
+    max-width: 230px;
+}
+
+.pl-toolbar-actions {
+    margin-left: auto;
+}
+
+/* ---------------------------------------------------------------- Drive rows */
+.recruit-open-list > .pl-row + .pl-row {
+    border-top: 1px solid var(--border);
+}
+
+.pl-row-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex: none;
+    text-align: right;
+}
+
+.pl-row-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin-top: 4px;
+}
+
+.pl-row-chevron {
+    flex: none;
+}
+
+.pl-offers {
+    border-color: var(--success-600);
+}
+
+/* ---------------------------------------------------------------- Drive page */
+.pl-head > .card-body {
+    display: grid;
+    gap: 18px;
+}
+
+.pl-head-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.pl-head-top h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+}
+
+.pl-head-tags {
+    margin-top: 6px;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pl-planned {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: round;
+}
+
+.pl-planned li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px 5px 6px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.pl-planned li::before {
+    counter-increment: round;
+    content: counter(round);
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface-muted);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+}
+
+.pl-criteria {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.92rem;
+}
+
+.pl-criteria li {
+    display: flex;
+    gap: 8px;
+}
+
+.pl-criteria li::before {
+    content: "";
+    flex: none;
+    width: 5px;
+    height: 5px;
+    margin-top: 9px;
+    border-radius: 50%;
+    background: var(--text-subtle);
+}
+
+.pl-reasons {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+}
+
+.pl-reasons li {
+    display: flex;
+    gap: 8px;
+}
+
+.pl-reasons svg {
+    flex: none;
+    margin-top: 4px;
+    color: var(--warning-600);
+}
+
+.pl-offer {
+    border-color: var(--success-600);
+}
+
+.pl-offer-line {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.pl-answers {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+}
+
+.pl-answers dt {
+    font-size: 0.82rem;
+    color: var(--text-subtle);
+}
+
+.pl-answers dd {
+    margin: 2px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.pl-confirm,
+.pl-people {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pl-confirm li,
+.pl-people li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.pl-confirm li:first-child,
+.pl-people li:first-child {
+    padding-top: 0;
+}
+
+.pl-confirm li:last-child,
+.pl-people li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.pl-people .grow {
+    overflow-wrap: anywhere;
+}
+
+.pl-pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.pl-pipeline button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 18px 8px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.pl-pipeline button + button {
+    border-left: 1px solid var(--hairline);
+}
+
+.pl-pipeline button:hover {
+    background: var(--surface-muted);
+}
+
+.pl-pipeline strong {
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
+
+.pl-pipeline span {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.pl-pipeline + .list-rows {
+    border-top: 1px solid var(--border);
+}
+
+.pl-next-text {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+}
+
+.pl-referral {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 20px;
+}
+
+.pl-referral p {
+    margin: 0;
+}
+
+.pl-rounds {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pl-rounds .recruit-interview {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.pl-round-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+/* ---------------------------------------------------------------- Forms */
+.pl-types {
+    flex-direction: row;
+}
+
+.pl-types .choice {
+    flex: 1;
+}
+
+.pl-list-input {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.pl-list-input .field {
+    flex: 1;
+}
+
+/* Lines the button up with the input under its label. */
+.pl-list-input .btn {
+    height: 46px;
+    margin-top: 25px;
+    flex: none;
+}
+
+ul.recruit-chips {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pl-chip-x {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-right: -5px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.pl-chip-x + .pl-chip-x {
+    margin-left: -4px;
+}
+
+.pl-chip-x:hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.pl-preview {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.pl-preview .tabs {
+    margin: 0;
+    padding: 0 12px;
+}
+
+.pl-preview .table-wrap {
+    max-height: 340px;
+    overflow: auto;
+}
+
+.pl-preview .pagination {
+    padding: 10px 14px;
+}
+
+/* ---------------------------------------------------------------- Academic profiles */
+.pl-bulk {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    border-radius: inherit;
+}
+
+.pl-profiles {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pl-profiles li + li {
+    border-top: 1px solid var(--hairline);
+}
+
+.pl-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+}
+
+label.pl-profile {
+    cursor: pointer;
+}
+
+label.pl-profile:hover {
+    background: var(--surface-muted);
+}
+
+.pl-profile.is-on {
+    background: color-mix(in srgb, var(--ink-500) 7%, var(--surface));
+}
+
+.pl-profile input {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    accent-color: var(--ink-600);
+}
+
+.pl-profile-name {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+.pl-profile-name > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pl-marks {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.pl-marks > span {
+    display: flex;
+    flex-direction: column;
+    min-width: 44px;
+}
+
+.pl-marks small {
+    font-size: 0.72rem;
+    color: var(--text-subtle);
+}
+
+.pl-marks b {
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.pl-profile .pl-row-side {
+    min-width: 170px;
+    gap: 3px;
+}
+
+.pl-coordinators {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+/* The people search opens over the cards around it. */
+.pl-coordinators .card {
+    overflow: visible;
+}
+
+.pl-coordinators .card:focus-within {
+    z-index: 3;
+    position: relative;
+}
+
+.pl-two {
+    align-items: start;
+}
+
+/* ---------------------------------------------------------------- Report */
+.pl-report {
+    transition: opacity 0.2s ease;
+}
+
+.pl-report.is-loading {
+    opacity: 0.55;
+}
+
+.pl-tiles {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.pl-tiles .stat-value {
+    font-size: 1.3rem;
+}
+
+@media (max-width: 1240px) {
+    .pl-tiles {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.pl-charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    gap: 16px;
+}
+
+/* A chart left alone in its row, or opened as a table, takes the whole row. */
+.pl-charts > :last-child:nth-child(odd),
+.pl-charts > :has(.table) {
+    grid-column: 1 / -1;
+}
+
+/* Few narrow columns: no need for the wide tables' scroll. */
+.table-wrap .pl-matrix {
+    min-width: 0;
+}
+
+/* Tooltips may leave the card. */
+.pl-chart-card {
+    overflow: visible;
+}
+
+.pl-chart {
+    padding: 8px 20px 20px;
+}
+
+.pl-bars,
+.pl-columns ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pl-bars li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(80px, 34%) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    height: 34px;
+    border-radius: 6px;
+}
+
+.pl-bars li:focus-visible,
+.pl-columns li:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.pl-bar-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+}
+
+.pl-bar-plot {
+    position: relative;
+    height: 100%;
+    margin-right: 52px;
+}
+
+.pl-bar-plot i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--hairline);
+}
+
+.pl-bar {
+    position: absolute;
+    left: 0;
+    top: 8px;
+    height: 18px;
+    min-width: 3px;
+    background: var(--pl-bar);
+    border-radius: 0 4px 4px 0;
+}
+
+.pl-bar-plot b {
+    position: absolute;
+    top: 50%;
+    padding-left: 8px;
+    transform: translateY(-50%);
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.pl-bars li.is-active .pl-bar-label {
+    color: var(--text);
+}
+
+.pl-bars li.is-active .pl-bar,
+.pl-columns li.is-active .pl-column {
+    filter: brightness(1.12);
+}
+
+.pl-chart .chart-tooltip {
+    min-width: 0;
+    width: max-content;
+    z-index: 6;
+}
+
+.pl-bars .chart-tooltip {
+    left: 34%;
+    bottom: calc(100% - 2px);
+}
+
+.pl-columns {
+    display: flex;
+    gap: 10px;
+    height: 230px;
+    padding-top: 18px;
+}
+
+.pl-columns-axis {
+    position: relative;
+    width: 34px;
+    margin-bottom: 26px;
+}
+
+.pl-columns-axis span {
+    position: absolute;
+    right: 0;
+    transform: translateY(50%);
+    font-size: 0.74rem;
+    color: var(--text-subtle);
+    font-variant-numeric: tabular-nums;
+}
+
+.pl-columns ul {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+}
+
+.pl-columns ul > i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    margin-bottom: 26px;
+    background: var(--hairline);
+}
+
+/* The grid shares the plot's height: the labels under it take 26px. */
+.pl-columns ul::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 26px;
+    height: 1px;
+    background: var(--border);
+}
+
+.pl-columns li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    border-radius: 6px;
+}
+
+.pl-column-plot {
+    position: relative;
+    flex: 1;
+}
+
+.pl-column {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 24px;
+    max-width: 70%;
+    min-height: 3px;
+    transform: translateX(-50%);
+    background: var(--pl-bar);
+    border-radius: 4px 4px 0 0;
+}
+
+.pl-column-plot b {
+    position: absolute;
+    left: 50%;
+    padding-bottom: 3px;
+    transform: translateX(-50%);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.pl-column-label {
+    height: 26px;
+    padding-top: 6px;
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.pl-columns .chart-tooltip {
+    left: 50%;
+    bottom: calc(100% - 40px);
+    transform: translateX(-50%);
+}
+
+/* ---------------------------------------------------------------- Phones */
+@media (max-width: 1024px) {
+    /* What the student can do comes before the details. */
+    .pl-drive.is-action-first > aside {
+        order: -1;
+    }
+}
+
+@media (max-width: 720px) {
+    .pl-toolbar .input-with-icon {
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    .pl-toolbar .field {
+        flex: 1 1 calc(50% - 5px);
+        min-width: 0;
+    }
+
+    .pl-toolbar .select {
+        width: 100%;
+        max-width: none;
+    }
+
+    .pl-toolbar-actions {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .pl-toolbar-actions .btn {
+        flex: 1;
+    }
+
+    .pl-row {
+        flex-wrap: wrap;
+    }
+
+    .pl-row > .grow {
+        flex-basis: calc(100% - 90px);
+    }
+
+    .pl-row-chevron {
+        display: none;
+    }
+
+    .pl-row > .badge,
+    .pl-row-side {
+        margin-left: 52px;
+    }
+
+    .pl-row-side {
+        flex: 1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        text-align: left;
+    }
+
+    .pl-types {
+        flex-direction: column;
+    }
+
+    .pl-head-top {
+        flex-wrap: wrap;
+    }
+
+    .pl-head-top > .grow {
+        flex: 1 1 0;
+        min-width: 180px;
+    }
+
+    .pl-confirm li,
+    .pl-referral {
+        flex-wrap: wrap;
+    }
+
+    .pl-confirm .grow {
+        flex-basis: 100%;
+    }
+
+    .pl-profile {
+        flex-wrap: wrap;
+    }
+
+    .pl-profile-name {
+        flex-basis: calc(100% - 90px);
+    }
+
+    .pl-marks {
+        width: 100%;
+        padding-left: 29px;
+    }
+
+    .pl-profile .pl-row-side {
+        margin-left: 29px;
+    }
+
+    .pl-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pl-tiles .stat-value {
+        font-size: 1.15rem;
+    }
+
+    .pl-bars li {
+        grid-template-columns: minmax(70px, 38%) minmax(0, 1fr);
+    }
+}

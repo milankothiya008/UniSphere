@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bell, Settings } from "lucide-react";
-import { notificationApi, recruitmentApi } from "../api/endpoints";
+import { notificationApi, placementApi, recruitmentApi } from "../api/endpoints";
 import { useApi } from "../hooks/useApi";
 import { useQueryState } from "../hooks/useQueryState";
 import { useAuth } from "../context/AuthContext";
@@ -10,6 +10,7 @@ import { AsyncContent, EmptyState, PageHeader, Pagination } from "../components/
 import { formatDateTime, shortAgo } from "../lib/format";
 import { NotificationIcon } from "../components/notifications/NotificationIcon";
 import { ApplicationRow } from "../components/recruitment/ApplicationRow";
+import { PlacementApplicationRow } from "../components/placements/StudentBoard";
 
 const DAY = 86400000;
 
@@ -26,17 +27,23 @@ const groupByAge = (items, fresh) => {
     return groups.filter((group) => group.items.length);
 };
 
-// Recruitment offers wait for an answer, so they stay pinned above the list.
+// Club and placement offers wait for an answer, so they stay pinned above the list.
 const Offers = () => {
-    const { data } = useApi(() => recruitmentApi.mine(), []);
-    const offers = (data || []).filter((application) => application.status === "OFFERED");
-    if (!offers.length) {
+    const { data: clubs } = useApi(() => recruitmentApi.mine(), []);
+    const { data: placements } = useApi(() => placementApi.myApplications(), []);
+    const waiting = (list) => (list || []).filter((application) => application.status === "OFFERED");
+    const offers = waiting(clubs);
+    const jobs = waiting(placements);
+    if (!offers.length && !jobs.length) {
         return null;
     }
     return (
         <section className="activity-section">
             <h2 className="activity-heading">Offers</h2>
             <div className="recruit-dash-list">
+                {jobs.map((application) => (
+                    <PlacementApplicationRow key={application._id} application={application} />
+                ))}
                 {offers.map((application) => (
                     <ApplicationRow key={application._id} application={application} compact />
                 ))}

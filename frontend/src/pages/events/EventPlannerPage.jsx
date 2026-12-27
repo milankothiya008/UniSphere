@@ -87,6 +87,8 @@ const EventRow = ({ event }) => {
                         <Badge tone="violet">Awaiting approval</Badge>
                     ) : event.status === "APPROVED" ? (
                         <Badge tone="info">Approved</Badge>
+                    ) : event.kind === "PLACEMENT" ? (
+                        <Badge>{event.category === "INTERNSHIP" ? "Internship" : "Placement"}</Badge>
                     ) : null}
                     {event.mine && <Badge tone="gold">Your club</Badge>}
                     {event.status === "PUBLISHED" && event.registeredCount > 0 && (

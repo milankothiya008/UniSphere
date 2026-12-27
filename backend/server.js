@@ -18,6 +18,7 @@ const { startEmailWorker } = require("./services/EmailQueueService");
 const { startStorySweeper } = require("./services/StoryService");
 const { startInterviewReminderSweeper } = require("./services/RecruitmentReminderService");
 const { startEventSweeper } = require("./services/EventReminderService");
+const { startPlacementSweeper } = require("./services/PlacementReminderService");
 
 const authRoutes = require("./routes/AuthRoutes");
 const userRoutes = require("./routes/UserRoutes");
@@ -43,6 +44,7 @@ const likeRoutes = require("./routes/LikeRoutes");
 const chatRoutes = require("./routes/ChatRoutes");
 const electionRoutes = require("./routes/ElectionRoutes");
 const calendarRoutes = require("./routes/CalendarRoutes");
+const placementRoutes = require("./routes/PlacementRoutes");
 const devRoutes = require("./routes/DevRoutes");
 
 validateEnv();
@@ -103,6 +105,7 @@ app.use("/api/likes", likeRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/elections", electionRoutes);
 app.use("/api/calendar", calendarRoutes);
+app.use("/api/placement", placementRoutes);
 
 // Development inbox: only exists when SMTP is not configured and NODE_ENV is not production.
 if (deliveryMode() === "preview") {
@@ -135,6 +138,7 @@ const start = async () => {
     startStorySweeper();
     startInterviewReminderSweeper();
     startEventSweeper();
+    startPlacementSweeper();
     // Demo databases only: add the hackathon demo once (no effect on real data).
     require("./services/DemoHackathonSeeder").ensureHackathonDemo();
 

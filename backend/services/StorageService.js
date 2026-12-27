@@ -19,7 +19,7 @@ const IMAGE_SIGNATURES = [
     }
 ];
 
-const ALLOWED_FOLDERS = ["club-logos", "club-covers", "event-posters", "feed", "avatars"];
+const ALLOWED_FOLDERS = ["club-logos", "club-covers", "event-posters", "feed", "avatars", "company-logos"];
 
 // Detect the type from the file's bytes rather than trusting the client-supplied mimetype.
 const detectImage = (buffer) => {

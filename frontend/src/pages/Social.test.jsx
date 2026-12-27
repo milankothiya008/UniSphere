@@ -14,6 +14,7 @@ vi.mock("../context/AuthContext", () => ({ useAuth: vi.fn() }));
 vi.mock("../api/endpoints", () => ({
     notificationApi: { list: vi.fn(), markAllRead: vi.fn(), unreadCount: vi.fn() },
     recruitmentApi: { mine: vi.fn(() => Promise.resolve({ data: [] })) },
+    placementApi: { myApplications: vi.fn(() => Promise.resolve({ data: [] })) },
     clubApi: { setSubscription: vi.fn() },
     userApi: { profile: vi.fn() },
     eventApi: { register: vi.fn() }

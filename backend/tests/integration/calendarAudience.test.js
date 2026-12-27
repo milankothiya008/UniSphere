@@ -33,8 +33,10 @@ describe("add to calendar and the personal calendar feed", () => {
             makeStudent({ name: "Bina" })
         ]);
         club = await makeActiveClub({ name: "Coding Club", mentor, president });
-        eventId = await publishEvent({ title: "Hack Night", eventDate: futureDate(8), startTime: "18:00", endTime: "21:00" });
-        otherId = await publishEvent({ title: "Quiz Day", eventDate: futureDate(9), startTime: "10:00", endTime: "12:00" });
+        // Registration closes well before the event, whatever time of day the tests run.
+        const registrationEnd = new Date(Date.now() + 5 * 86400000).toISOString();
+        eventId = await publishEvent({ title: "Hack Night", eventDate: futureDate(8), startTime: "18:00", endTime: "21:00", registrationEnd });
+        otherId = await publishEvent({ title: "Quiz Day", eventDate: futureDate(9), startTime: "10:00", endTime: "12:00", registrationEnd });
     });
 
     test("anyone can download a published event as an .ics file", async () => {

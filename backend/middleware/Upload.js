@@ -98,4 +98,22 @@ const singleChatFile = (field = "file") => (req, res, next) => {
     });
 };
 
-module.exports = { singleImage, singleStoryFile, singleGalleryFile, singleRecruitmentFile, singleChatFile };
+// Placement files (development storage only) and the CSV / Excel sheets coordinators upload.
+const placementUploads = (maxBytes, tooLarge) => {
+    const receive = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxBytes, files: 1 } }).single("file");
+    return (req, res, next) =>
+        receive(req, res, (error) => {
+            req.body ??= {};
+            if (!error) {
+                return next();
+            }
+            if (error.code === "LIMIT_FILE_SIZE") {
+                return next(new AppError(`${tooLarge} must be ${Math.round(maxBytes / (1024 * 1024))} MB or smaller`, 413, ERROR_CODES.UPLOAD_ERROR));
+            }
+            return next(new AppError("Invalid upload", 400, ERROR_CODES.UPLOAD_ERROR));
+        });
+};
+const singlePlacementFile = placementUploads(env.placement.maxDocumentBytes, "Files");
+const singleSheet = placementUploads(env.placement.maxSheetBytes, "The sheet");
+
+module.exports = { singlePlacementFile, singleSheet, singleImage, singleStoryFile, singleGalleryFile, singleRecruitmentFile, singleChatFile };

@@ -1,15 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { clubApi, referenceApi } from "../api/endpoints";
+import { clubApi, placementApi, referenceApi } from "../api/endpoints";
 import { useAuth } from "./AuthContext";
 import { PERMISSIONS } from "../lib/constants";
 
 const WorkspaceContext = createContext(null);
 
-// Signed-in user's clubs and shared reference data (departments, batches, venues), loaded once per session.
+// Signed-in user's clubs, the departments they coordinate placements for, and shared reference data
+// (departments, batches, venues), loaded once per session.
 export const WorkspaceProvider = ({ children }) => {
-    const { user, isAuthenticated } = useAuth();
+    const { user, isAuthenticated, isFaculty } = useAuth();
     const [myClubs, setMyClubs] = useState({ memberships: [], mentored: [] });
     const [reference, setReference] = useState({ departments: [], batches: [], venues: [] });
+    const [placement, setPlacement] = useState(null);
 
     const reloadClubs = useCallback(async () => {
         if (!isAuthenticated) {
@@ -32,12 +34,25 @@ export const WorkspaceProvider = ({ children }) => {
         setReference({ departments: departments.data, batches: batches.data, venues: venues.data });
     }, []);
 
+    /** Which departments a faculty member runs placements for. */
+    const reloadPlacement = useCallback(async () => {
+        const response = await placementApi.me();
+        setPlacement(response.data);
+        return response;
+    }, []);
+
     useEffect(() => {
         if (isAuthenticated) {
             reloadClubs();
             reloadReference();
         }
     }, [isAuthenticated, user?._id, reloadClubs, reloadReference]);
+
+    useEffect(() => {
+        if (isAuthenticated && isFaculty) {
+            reloadPlacement().catch(() => setPlacement(null));
+        }
+    }, [isAuthenticated, isFaculty, user?._id, reloadPlacement]);
 
     const value = useMemo(() => {
         const approved = myClubs.memberships.filter((m) => m.status === "APPROVED");
@@ -52,10 +67,12 @@ export const WorkspaceProvider = ({ children }) => {
             postingClubs: withPermission(PERMISSIONS.POST_UPDATES),
             mentoredClubs: myClubs.mentored,
             reference,
+            placement,
             reloadClubs,
-            reloadReference
+            reloadReference,
+            reloadPlacement
         };
-    }, [myClubs, reference, reloadClubs, reloadReference]);
+    }, [myClubs, reference, placement, reloadClubs, reloadReference, reloadPlacement]);
 
     return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 };

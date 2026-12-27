@@ -4,6 +4,8 @@ const Event = require("../models/Event");
 const EventRegistration = require("../models/EventRegistration");
 const RecruitmentApplication = require("../models/RecruitmentApplication");
 const RecruitmentDrive = require("../models/RecruitmentDrive");
+const PlacementApplication = require("../models/PlacementApplication");
+const PlacementDrive = require("../models/PlacementDrive");
 const Venue = require("../models/Venue");
 const AppError = require("../utils/AppError");
 const ERROR_CODES = require("../constants/ErrorCodes");
@@ -13,8 +15,9 @@ const { buildCalendar } = require("../utils/ICalendar");
 const { createCalendarToken, readCalendarToken, matchesCalendarToken } = require("../utils/CalendarToken");
 
 // "Add to calendar" for one event, and each person's private calendar feed: the events they hold a place
-// for (registered or waitlisted) and their interview slots. Calendar apps refresh the feed on their own,
-// so a changed time or a cancellation reaches the person's calendar without them doing anything.
+// for (registered or waitlisted), their interview slots and the placement rounds they are shortlisted for.
+// Calendar apps refresh the feed on their own, so a changed time or a cancellation reaches the person's
+// calendar without them doing anything.
 
 const PAST_DAYS = 30;
 const DAY = 24 * 60 * 60 * 1000;
@@ -109,6 +112,34 @@ const interviewItems = async (userId, since) => {
     return items;
 };
 
+/** Placement and internship rounds the student is shortlisted for. */
+const placementItems = async (userId, since) => {
+    const applications = await PlacementApplication.find({ applicant: userId, "roundResults.shortlisted": true }).select("drive roundResults").lean();
+    if (!applications.length) return [];
+    const drives = await PlacementDrive.find({ _id: { $in: applications.map((application) => application.drive) }, "rounds.endAt": { $gte: since } })
+        .select("company.name rounds")
+        .populate("rounds.venue", "name location")
+        .lean();
+    const shortlisted = new Set(applications.flatMap((application) => application.roundResults.filter((result) => result.shortlisted).map((result) => String(result.round))));
+    return drives.flatMap((drive) => {
+        const link = appLink(`/placements/drives/${drive._id}`);
+        return drive.rounds
+            .filter((round) => shortlisted.has(String(round._id)) && round.endAt >= since)
+            .map((round) => ({
+                uid: `placement-round-${round._id}@campusconnect`,
+                start: round.startAt,
+                end: round.endAt,
+                title: `${round.name}: ${drive.company.name}`,
+                description: [round.meetingLink ? `Join: ${round.meetingLink}` : null, round.instructions || null, link].filter(Boolean).join("\n\n"),
+                location: round.venue ? placeOf(round.venue) : round.meetingLink || "",
+                url: link,
+                status: "CONFIRMED",
+                updatedAt: round.updatedAt || round.publishedAt,
+                alarmMinutes: 60
+            }));
+    });
+};
+
 /** The person's whole feed, read by calendar apps with the private token. */
 const feedCalendar = async (token) => {
     const parsed = readCalendarToken(String(token || "").replace(/\.ics$/i, ""));
@@ -132,7 +163,8 @@ const feedCalendar = async (token) => {
     const statusOf = new Map(registrations.map((registration) => [String(registration.event), registration.status]));
     const items = [
         ...events.map((event) => eventItem(event, { waitlisted: statusOf.get(String(event._id)) === REGISTRATION_STATUS.WAITLISTED })),
-        ...(await interviewItems(user._id, since))
+        ...(await interviewItems(user._id, since)),
+        ...(await placementItems(user._id, since))
     ];
     return buildCalendar({ name: "CampusConnect", items, feed: true });
 };

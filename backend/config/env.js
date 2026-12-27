@@ -105,6 +105,15 @@ const env = {
         maxImageBytes: Number(process.env.RECRUITMENT_MAX_FILE_BYTES) || 5 * 1024 * 1024,
         maxVideoBytes: 0,
         maxVideoSeconds: 0
+    },
+    // Placement files: resumes, job descriptions and offer letters (PDF), and the CSV / Excel sheets
+    // coordinators upload (exam-cell marks, shortlists, final selections).
+    placement: {
+        maxDocumentBytes: Number(process.env.PLACEMENT_MAX_FILE_BYTES) || 5 * 1024 * 1024,
+        maxImageBytes: 0,
+        maxVideoBytes: 0,
+        maxVideoSeconds: 0,
+        maxSheetBytes: Number(process.env.PLACEMENT_MAX_SHEET_BYTES) || 2 * 1024 * 1024
     }
 };
 

@@ -252,6 +252,83 @@ export const recruitmentApi = {
     complete: (id) => api.post(`/recruitment/${id}/complete`)
 };
 
+// A spreadsheet (or CSV) sent with a few form fields.
+const sendSheet = (path, file, fields = {}) => {
+    const form = new FormData();
+    form.append("file", file);
+    Object.entries(fields).forEach(([key, value]) => form.append(key, value));
+    return api.post(path, form);
+};
+const queryString = (query) => {
+    const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined && value !== null && value !== "")).toString();
+    return params ? `?${params}` : "";
+};
+
+// Placements and internships: `drive` is a company's visit, not a club's recruitment.
+export const placementApi = {
+    me: () => api.get("/placement/me"),
+    attention: () => api.get("/placement/attention"),
+    coordinators: () => api.get("/placement/coordinators"),
+    assignCoordinators: (departmentCode, users) => api.post("/placement/coordinators", { departmentCode, users }),
+    removeCoordinator: (id) => api.delete(`/placement/coordinators/${id}`),
+    policy: (department) => api.get("/placement/policy", { department }),
+    savePolicy: (body) => api.post("/placement/policy", body),
+
+    board: () => api.get("/placement/board"),
+    profile: () => api.get("/placement/profile"),
+    saveProfile: (body) => api.put("/placement/profile", body),
+    profiles: (query) => api.get("/placement/profiles", query),
+    verifyProfiles: (body) => api.post("/placement/profiles/verify", body),
+    importProfiles: (file, { departmentCode, semester, apply = false }) => sendSheet("/placement/profiles/import", file, { departmentCode, semester, apply }),
+    resumes: () => api.get("/placement/resumes"),
+    addResume: (body) => api.post("/placement/resumes", body),
+    renameResume: (id, label) => api.patch(`/placement/resumes/${id}`, { label }),
+    removeResume: (id) => api.delete(`/placement/resumes/${id}`),
+    uploadTicket: (body) => api.post("/placement/uploads", body),
+
+    drives: (query) => api.get("/placement/drives", query),
+    templates: (query) => api.get("/placement/drives/templates", query),
+    drive: (id) => api.get(`/placement/drives/${id}`),
+    createDrive: (body) => api.post("/placement/drives", body),
+    updateDrive: (id, body) => api.put(`/placement/drives/${id}`, body),
+    updateLive: (id, body) => api.patch(`/placement/drives/${id}/live`, body),
+    removeDrive: (id) => api.delete(`/placement/drives/${id}`),
+    copyDrive: (id, body) => api.post(`/placement/drives/${id}/copy`, body),
+    confirmSection: (id, section) => api.post(`/placement/drives/${id}/confirm`, { section }),
+    publishDrive: (id) => api.post(`/placement/drives/${id}/publish`),
+    completeDrive: (id) => api.post(`/placement/drives/${id}/complete`),
+
+    referrals: (id) => api.get(`/placement/drives/${id}/referrals`),
+    requestReferral: (id, reason) => api.post(`/placement/drives/${id}/referrals`, { reason }),
+    findStudents: (id, search) => api.get(`/placement/drives/${id}/students`, { search }),
+    refer: (id, student) => api.post(`/placement/drives/${id}/refer`, { student }),
+    approveReferral: (referralId) => api.post(`/placement/referrals/${referralId}/approve`),
+    declineReferral: (referralId) => api.post(`/placement/referrals/${referralId}/decline`),
+
+    myApplications: () => api.get("/placement/applications/mine"),
+    apply: (id, body) => api.post(`/placement/drives/${id}/application`, body),
+    updateApplication: (id, body) => api.put(`/placement/drives/${id}/application`, body),
+    withdraw: (id) => api.delete(`/placement/drives/${id}/application`),
+    acceptOffer: (applicationId, offerLetter) => api.post(`/placement/applications/${applicationId}/accept`, { offerLetter }),
+    declineOffer: (applicationId) => api.post(`/placement/applications/${applicationId}/decline`),
+    saveOfferLetter: (applicationId, media) => api.put(`/placement/applications/${applicationId}/offer-letter`, { media }),
+    applications: (id, query) => api.get(`/placement/drives/${id}/applications`, query),
+    flag: (applicationId, body) => api.post(`/placement/applications/${applicationId}/flag`, body),
+    clearFlag: (applicationId) => api.delete(`/placement/applications/${applicationId}/flag`),
+    exportSheet: (id, format) => downloadFile(`/placement/drives/${id}/export?format=${format}`, `applicants.${format}`),
+    exportResumes: (id) => downloadFile(`/placement/drives/${id}/resumes.zip`, "resumes.zip"),
+
+    previewShortlist: (id, file) => sendSheet(`/placement/drives/${id}/shortlist/preview`, file),
+    publishRound: (id, body) => api.post(`/placement/drives/${id}/rounds`, body),
+    updateRound: (id, roundId, body) => api.put(`/placement/drives/${id}/rounds/${roundId}`, body),
+    finishRound: (id, roundId) => api.post(`/placement/drives/${id}/rounds/${roundId}/finish`),
+    previewSelection: (id, file) => sendSheet(`/placement/drives/${id}/selection/preview`, file),
+    sendSelection: (id, body) => api.post(`/placement/drives/${id}/selection`, body),
+
+    analytics: (query) => api.get("/placement/analytics", query),
+    exportAnalytics: (format, query) => downloadFile(`/placement/analytics/export/${format}${queryString(query)}`, `report.${format}`)
+};
+
 export const galleryApi = {
     events: (query) => api.get("/gallery", query),
     list: (eventId, query) => api.get(`/events/${eventId}/gallery`, query),

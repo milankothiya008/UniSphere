@@ -2,11 +2,12 @@ const mongoose = require("mongoose");
 const Venue = require("../models/Venue");
 const Event = require("../models/Event");
 const RecruitmentDrive = require("../models/RecruitmentDrive");
+const PlacementDrive = require("../models/PlacementDrive");
 const AppError = require("../utils/AppError");
 const ERROR_CODES = require("../constants/ErrorCodes");
 const Club = require("../models/Club");
 const Department = require("../models/Department");
-const { VENUE_STATUS, VENUE_TYPES, EVENT_STATUS, EVENT_STATUSES_HOLDING_VENUE, RECRUITMENT_STATUS, ROUND_STATUS, ROUND_MODES } = require("../constants/Statuses");
+const { VENUE_STATUS, VENUE_TYPES, EVENT_STATUS, EVENT_STATUSES_HOLDING_VENUE, RECRUITMENT_STATUS, ROUND_STATUS, ROUND_MODES, PLACEMENT_DRIVE_STATUS } = require("../constants/Statuses");
 const { assertAdmin } = require("./AuthorizationService");
 const { combineDateAndTime, intervalsOverlap } = require("../utils/UniversityRules");
 const { formatTime } = require("../utils/CampusTime");
@@ -149,6 +150,26 @@ const findConflictingInterviews = async ({ venueId, startAt, endAt, excludeRound
     );
 };
 
+// Placement rounds on campus hold their venue until they're finished. `venueId` is optional.
+const placementRoundsBetween = async ({ venueId = null, startAt, endAt, excludeRoundId = null }) => {
+    const overlapping = { mode: ROUND_MODES.OFFLINE, finishedAt: null, startAt: { $lt: endAt }, endAt: { $gt: startAt }, ...(venueId ? { venue: venueId } : {}) };
+    const drives = await PlacementDrive.find({ status: PLACEMENT_DRIVE_STATUS.IN_ROUNDS, rounds: { $elemMatch: overlapping } }).select("company.name rounds").lean();
+    return drives.flatMap((drive) =>
+        drive.rounds
+            .filter(
+                (round) =>
+                    round.venue &&
+                    round.mode === ROUND_MODES.OFFLINE &&
+                    !round.finishedAt &&
+                    round.startAt < endAt &&
+                    round.endAt > startAt &&
+                    (!venueId || String(round.venue) === String(venueId)) &&
+                    String(round._id) !== String(excludeRoundId)
+            )
+            .map((round) => ({ _id: round._id, title: `${drive.company.name} — ${round.name}`, venue: round.venue, startAt: round.startAt, endAt: round.endAt, status: "PLACEMENT", club: null }))
+    );
+};
+
 const findConflictingEvents = async ({ venueId, startAt, endAt, excludeEventId = null, excludeRoundId = null }) => {
     const filter = {
         venue: venueId,
@@ -161,11 +182,12 @@ const findConflictingEvents = async ({ venueId, startAt, endAt, excludeEventId =
         filter._id = { $ne: excludeEventId };
     }
 
-    const [events, interviews] = await Promise.all([
+    const [events, interviews, placementRounds] = await Promise.all([
         Event.find(filter).select("title startAt endAt startTime endTime status club").populate("club", "name"),
-        findConflictingInterviews({ venueId, startAt, endAt, excludeRoundId })
+        findConflictingInterviews({ venueId, startAt, endAt, excludeRoundId }),
+        placementRoundsBetween({ venueId, startAt, endAt, excludeRoundId })
     ]);
-    return [...events, ...interviews];
+    return [...events, ...interviews, ...placementRounds];
 };
 
 
@@ -238,7 +260,7 @@ const withVenueLock = async (venueId, task) => {
     }
 };
 
-const getAvailableVenues = async ({ eventDate, endDate, startTime, endTime, excludeEventId, club, departments }) => {
+const getAvailableVenues = async ({ eventDate, endDate, startTime, endTime, excludeEventId, excludeRoundId, club, departments }) => {
     if (!eventDate || !startTime || !endTime) {
         throw new AppError("eventDate, startTime and endTime are required", 400, ERROR_CODES.VALIDATION_ERROR);
     }
@@ -275,6 +297,8 @@ const getAvailableVenues = async ({ eventDate, endDate, startTime, endTime, excl
             .filter((round) => round.venue && round.mode === ROUND_MODES.OFFLINE && round.status === ROUND_STATUS.SCHEDULED && round.startAt < endAt && round.endAt > startAt)
             .forEach((round) => busy.push({ title: `${drive.title} — ${round.name}`, venue: round.venue, startAt: round.startAt, endAt: round.endAt, status: "INTERVIEW", club: drive.club }))
     );
+
+    busy.push(...(await placementRoundsBetween({ startAt, endAt, excludeRoundId })));
 
     // Say who holds each busy venue, so organisers can pick another room or time with confidence.
     const bookings = new Map();

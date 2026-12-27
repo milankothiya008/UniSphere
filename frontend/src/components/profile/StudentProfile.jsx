@@ -18,11 +18,14 @@ import {
     Plus,
     Trophy
 } from "lucide-react";
+import { placementApi } from "../../api/endpoints";
+import { useApi } from "../../hooks/useApi";
 import { EventRow } from "../events/EventCard";
 import { Avatar, Badge, ButtonLink, Card, RoleBadge, StatusBadge, Tabs } from "../ui";
 import { ClubHQ } from "../dashboard/ClubHQ";
 import { Achievements } from "./Achievements";
 import { ApplicationRow } from "../recruitment/ApplicationRow";
+import { PlacementApplications } from "../placements/StudentBoard";
 import { countdownParts, daysUntil, formatDateLong, formatTimeRange } from "../../lib/format";
 
 // Re-renders every `ms` so countdowns and "Live now" labels stay current.
@@ -262,14 +265,14 @@ const MyClubs = ({ memberships, hiddenClubIds }) => {
     );
 };
 
-// Recruitment the student applied to: status and the next interview.
+// Club recruitment the student applied to: status and the next interview.
 const MyApplications = ({ applications }) =>
     applications?.length ? (
         <Card
             className="dash-card"
             title={
                 <h2 className="row">
-                    <FileSignature size={16} /> My applications
+                    <FileSignature size={16} /> Club applications
                 </h2>
             }
             actions={
@@ -286,6 +289,25 @@ const MyApplications = ({ applications }) =>
             </div>
         </Card>
     ) : null;
+
+/** Clubs and companies the student applied to. */
+const Applications = ({ clubs }) => {
+    const placements = useApi(() => placementApi.myApplications(), []);
+    const none = !clubs?.length && !placements.loading && !placements.data?.length;
+    if (none) {
+        return (
+            <Card>
+                <CompactEmpty icon={FileSignature} title="No applications yet" text="Apply when a club is recruiting or a company visits." />
+            </Card>
+        );
+    }
+    return (
+        <div className="stack">
+            {placements.data?.length > 0 && <PlacementApplications applications={placements} limit={4} title="Placement applications" />}
+            <MyApplications applications={clubs} />
+        </div>
+    );
+};
 
 const Proposals = ({ requests }) =>
     requests.length ? (
@@ -360,14 +382,7 @@ export const StudentProfile = ({ data }) => {
             {tab === "schedule" && (
                 <Schedule upcoming={schedule} waitlisted={waitlisted} past={student.pastRegistrations} now={now} pinnedId={next?.event._id} />
             )}
-            {tab === "applications" &&
-                (student.applications?.length ? (
-                    <MyApplications applications={student.applications} />
-                ) : (
-                    <Card>
-                        <CompactEmpty icon={FileSignature} title="No applications yet" text="Apply when a club is recruiting." />
-                    </Card>
-                ))}
+            {tab === "applications" && <Applications clubs={student.applications} />}
             {tab === "achievements" && <Achievements />}
             {tab === "clubs" && (
                 <div className="stack">

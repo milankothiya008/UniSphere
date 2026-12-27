@@ -9,10 +9,12 @@ import {
     ShieldCheck,
     UserPlus
 } from "lucide-react";
-import { dashboardApi } from "../api/endpoints";
+import { dashboardApi, placementApi } from "../api/endpoints";
 import { useApi } from "../hooks/useApi";
 import { useAuth } from "../context/AuthContext";
+import { useWorkspace } from "../context/WorkspaceContext";
 import { EventRow } from "../components/events/EventCard";
+import { PlacementAttention } from "../components/placements/PlacementAttention";
 import { AsyncContent, Avatar, Badge, ButtonLink, Card, EmptyState, PageHeader, Skeleton, StatStrip, StatTile, StatusBadge } from "../components/ui";
 import { departmentsLabel, plural, timeAgo } from "../lib/format";
 
@@ -22,8 +24,15 @@ const Section = ({ title, action, children, padded = false }) => (
     </Card>
 );
 
+/** For faculty who also run a department's placements. */
+const PlacementDesk = () => {
+    const { data } = useApi(() => placementApi.attention(), []);
+    return <PlacementAttention rows={data || []} />;
+};
+
 const FacultyDashboard = ({ data }) => {
     const { faculty } = data;
+    const { placement } = useWorkspace();
 
     return (
         <div className="stack-lg dashboard stagger">
@@ -52,6 +61,8 @@ const FacultyDashboard = ({ data }) => {
                     </div>
                 </Card>
             ))}
+
+            {placement?.isCoordinator && <PlacementDesk />}
 
             <div className="grid-2" style={{ alignItems: "start" }}>
                 <Section title="Events awaiting your approval" action={<Link to="/events/manage?group=review" className="small">All</Link>}>

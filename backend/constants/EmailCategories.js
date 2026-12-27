@@ -5,7 +5,8 @@ const EMAIL_CATEGORIES = Object.freeze({
     CLUB_UPDATES: "clubUpdates",
     EVENT_RECOMMENDATIONS: "eventRecommendations",
     EVENT_ACTIVITY: "eventActivity",
-    RECRUITMENT: "recruitment"
+    RECRUITMENT: "recruitment",
+    PLACEMENT: "placement"
 });
 
 const EMAIL_PREFERENCES = Object.freeze([
@@ -28,6 +29,11 @@ const EMAIL_PREFERENCES = Object.freeze([
         key: EMAIL_CATEGORIES.RECRUITMENT,
         label: "Club recruitment",
         description: "When a club you can join opens applications. Emails about your own applications always reach you."
+    },
+    {
+        key: EMAIL_CATEGORIES.PLACEMENT,
+        label: "Placement and internship drives",
+        description: "New drives for your batch and reminders before they close. Emails about your own applications always reach you."
     }
 ]);
 

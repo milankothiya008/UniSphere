@@ -6,7 +6,7 @@ import { notificationApi } from "../api/endpoints";
 // up as soon as the student looks — like Instagram's heart.
 
 const POLL_MS = 30_000;
-const EMPTY = { count: 0, kinds: { events: 0, clubs: 0, recruitment: 0 }, loaded: false };
+const EMPTY = { count: 0, kinds: { events: 0, clubs: 0, recruitment: 0, placement: 0 }, loaded: false };
 
 let summary = EMPTY;
 let timer = null;

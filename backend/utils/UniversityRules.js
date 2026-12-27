@@ -165,6 +165,9 @@ const formatDateKey = (dateValue) =>
         year: "numeric"
     });
 
+/** A student's roll number is the first part of their university email, e.g. 24CEUOG001. */
+const rollNumberOf = (email) => localPart(email).toUpperCase();
+
 // Combines a calendar date and an HH:mm wall-clock time in the university's timezone.
 const combineDateAndTime = (dateValue, timeValue) => {
     const key = toDateKey(dateValue);
@@ -193,5 +196,6 @@ module.exports = {
     toDateKey,
     dateKeyToDate,
     formatDateKey,
-    combineDateAndTime
+    combineDateAndTime,
+    rollNumberOf
 };

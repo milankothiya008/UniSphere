@@ -116,7 +116,8 @@ const emailPreferenceRules = [
     body("clubUpdates").optional().isBoolean(),
     body("eventRecommendations").optional().isBoolean(),
     body("eventActivity").optional().isBoolean(),
-    body("recruitment").optional().isBoolean()
+    body("recruitment").optional().isBoolean(),
+    body("placement").optional().isBoolean()
 ];
 
 const unsubscribeRules = [
@@ -189,6 +190,7 @@ const availabilityRules = [
     query("startTime").matches(TIME_PATTERN).withMessage("startTime must be HH:mm"),
     query("endTime").matches(TIME_PATTERN).withMessage("endTime must be HH:mm"),
     query("excludeEventId").optional().isMongoId(),
+    query("excludeRoundId").optional().isMongoId(),
     query("club").optional().isMongoId(),
     query("departments").optional().isString().isLength({ max: 200 })
 ];
