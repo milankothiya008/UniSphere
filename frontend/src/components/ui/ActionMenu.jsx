@@ -60,7 +60,7 @@ export const ActionMenu = ({ items, label = "More actions", align = "right", tri
             }
         };
         // The menu is fixed to the screen: it follows its button while the page scrolls.
-        const onMove = (event) => !menuRef.current?.contains(event.target) && place();
+        const onMove = (event) => !(event.target instanceof Node && menuRef.current?.contains(event.target)) && place();
         document.addEventListener("mousedown", onPointer);
         document.addEventListener("keydown", onKey);
         window.addEventListener("scroll", onMove, true);

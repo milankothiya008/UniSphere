@@ -217,7 +217,7 @@ const ElectionFormPage = () => {
                         }
                     >
                         <div className="stack">
-                            <SearchInput value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search members" />
+                            <SearchInput value={search} onChange={setSearch} placeholder="Search members" />
                             <ul className="election-pick-list">
                                 {shown.map((member) => {
                                     const isChosen = chosen(member.user._id);
