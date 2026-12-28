@@ -5,15 +5,15 @@
     "rewrites": [
         {
             "source": "/api/:path*",
-            "destination": "https://unisphere-production-d79e4564.up.railway.app/api/:path*"
+            "destination": "https://unisphere-production-ff0cfaa1.up.railway.app/api/:path*"
         },
         {
             "source": "/api/:path*",
-            "destination": "https://unisphere-production-d79e4564.up.railway.app/api/:path*"
+            "destination": "https://unisphere-production-ff0cfaa1.up.railway.app/api/:path*"
         },
         {
             "source": "/uploads/:path*",
-            "destination": "https://unisphere-production-d79e4564.up.railway.app/uploads/:path*"
+            "destination": "https://unisphere-production-ff0cfaa1.up.railway.app/uploads/:path*"
         },
         {
             "source": "/(.*)",
